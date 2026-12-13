@@ -4,16 +4,11 @@ Run with: streamlit run app.py
 """
 
 import streamlit as st
-import pandas as pd
-import numpy as np
-import plotly.graph_objects as go
 import streamlit.components.v1 as components
 
-from generate_data import load_or_generate
-from views.overview import render_overview
-from views.listening_behavior import render_listening_behavior
-from views.content_analysis import render_content_analysis
-from views.insights import render_insights
+from views.mood_clusters import render_mood_clusters
+from views.genre_classifier import render_genre_classifier
+from views.recommender import render_recommender
 
 # ── Page Config ───────────────────────────────────────────────────────────────
 
@@ -293,23 +288,6 @@ div[data-testid="stRadio"] div[aria-checked="true"] {
 """, unsafe_allow_html=True)
 
 
-# ── Data Loading ───────────────────────────────────────────────────────────────
-
-@st.cache_data(show_spinner="Generating your listening history…")
-def load_data():
-    df = load_or_generate("spotify_data.parquet")
-    df["played_at"]   = pd.to_datetime(df["played_at"])
-    df["date"]        = df["played_at"].dt.date
-    df["hour"]        = df["played_at"].dt.hour
-    df["day_of_week"] = df["played_at"].dt.day_name()
-    df["week"]        = df["played_at"].dt.to_period("W").dt.start_time
-    df["month"]       = df["played_at"].dt.to_period("M").dt.start_time
-    df["minutes_played"] = df["ms_played"] / 60_000
-    return df
-
-
-df_full = load_data()
-
 # ── Sidebar ────────────────────────────────────────────────────────────────────
 
 with st.sidebar:
@@ -324,71 +302,27 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     if "page" not in st.session_state:
-        st.session_state.page = "Overview"
-        st.session_state.previous_page = "Overview"
+        st.session_state.page = "Mood Clusters"
+        st.session_state.previous_page = "Mood Clusters"
     
     def set_page(page_name):
         st.session_state.page = page_name
 
-    st.button("🏠 &nbsp; Overview", key="nav_Overview", width="stretch", 
-              type="primary" if st.session_state.page == "Overview" else "secondary", 
-              on_click=set_page, args=("Overview",))
-    
-    st.button("📈 &nbsp; Listening Behavior", key="nav_Listening Behavior", width="stretch", 
-              type="primary" if st.session_state.page == "Listening Behavior" else "secondary", 
-              on_click=set_page, args=("Listening Behavior",))
-    
-    st.button("🎸 &nbsp; Content Analysis", key="nav_Content Analysis", width="stretch", 
-              type="primary" if st.session_state.page == "Content Analysis" else "secondary", 
-              on_click=set_page, args=("Content Analysis",))
-    
-    st.button("💡 &nbsp; Insights", key="nav_Insights", width="stretch", 
-              type="primary" if st.session_state.page == "Insights" else "secondary", 
-              on_click=set_page, args=("Insights",))
+    st.button("🎨 &nbsp; Mood Clusters", key="nav_Mood Clusters", width="stretch",
+              type="primary" if st.session_state.page == "Mood Clusters" else "secondary",
+              on_click=set_page, args=("Mood Clusters",))
 
-    st.markdown("<br><hr style='border-color: rgba(255,255,255,0.05); margin: 10px 0;'>", unsafe_allow_html=True)
-    st.markdown("<p style='font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;margin-bottom:8px;'>Filters</p>", unsafe_allow_html=True)
+    st.button("🎯 &nbsp; Genre Classifier", key="nav_Genre Classifier", width="stretch",
+              type="primary" if st.session_state.page == "Genre Classifier" else "secondary",
+              on_click=set_page, args=("Genre Classifier",))
 
-    # --- Date Range ---
-    min_date = df_full["played_at"].min().date()
-    max_date = df_full["played_at"].max().date()
-    date_range = st.date_input(
-        "Date Range",
-        value=(min_date, max_date),
-        min_value=min_date,
-        max_value=max_date,
-    )
-
-    # --- Genre Filter ---
-    all_genres = sorted(df_full["genre"].unique())
-    selected_genres = st.multiselect("Genre", all_genres, default=[], placeholder="All genres")
-
-    # --- Artist Filter ---
-    all_artists = sorted(df_full["artist_name"].unique())
-    selected_artists = st.multiselect("Artist", all_artists, default=[], placeholder="All artists")
+    st.button("🔮 &nbsp; Recommender", key="nav_Recommender", width="stretch",
+              type="primary" if st.session_state.page == "Recommender" else "secondary",
+              on_click=set_page, args=("Recommender",))
 
     st.markdown("---")
     st.markdown("<p style='font-size:11px;color:#6a6a6a;text-align:center;'>Powered by Streamlit · Plotly</p>", unsafe_allow_html=True)
 
-
-# ── Apply Filters ─────────────────────────────────────────────────────────────
-
-def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
-    if isinstance(date_range, (list, tuple)):
-        if len(date_range) == 2:
-            start, end = date_range
-            df = df[(df["played_at"].dt.date >= start) & (df["played_at"].dt.date <= end)]
-        elif len(date_range) == 1:
-            start = date_range[0]
-            df = df[df["played_at"].dt.date >= start]
-            
-    if selected_genres:
-        df = df[df["genre"].isin(selected_genres)]
-    if selected_artists:
-        df = df[df["artist_name"].isin(selected_artists)]
-    return df
-
-df = apply_filters(df_full)
 
 # ── Router ─────────────────────────────────────────────────────────────────────
 
@@ -420,11 +354,9 @@ if st.session_state.get("previous_page") != page:
         width=0,
     )
 
-if page == "Overview":
-    render_overview(df)
-elif page == "Listening Behavior":
-    render_listening_behavior(df)
-elif page == "Content Analysis":
-    render_content_analysis(df)
-elif page == "Insights":
-    render_insights(df)
+if page == "Mood Clusters":
+    render_mood_clusters()
+elif page == "Genre Classifier":
+    render_genre_classifier()
+elif page == "Recommender":
+    render_recommender()
