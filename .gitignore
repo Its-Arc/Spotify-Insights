@@ -4,4 +4,12 @@ __pycache__/
 .env
 .DS_Store
 
+# Kaggle Spotify Tracks dataset
+spotify_tracks.csv
+spotify dataset.csv
+
+# Test artefacts
 .pytest_cache/
+
+# Internal project documentation
+Spotify_Insights_PRD_v4_Antigravity.md
