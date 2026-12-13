@@ -4,10 +4,5 @@ __pycache__/
 .env
 .DS_Store
 
-# Kaggle Spotify Tracks dataset — not redistributed in the repository
-# (Kaggle: database ODbL 1.0, contents © original authors). See README.
-spotify_tracks.csv
-spotify dataset.csv
-
 # Test artefacts
 .pytest_cache/
