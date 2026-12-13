@@ -276,7 +276,7 @@ pip install -r requirements.txt
 pip install -r requirements-dev.txt
 ```
 
-### Dataset placement
+### Dataset setup
 
 1. Download the CSV from the Kaggle page above.
 2. Save it in the project root as **`spotify_tracks.csv`** — or keep the
@@ -320,9 +320,5 @@ recommendation correctness. Run with: `pytest -q`
 
 **Verified environment:** Python 3.13.7, Streamlit 1.56.0, pandas 3.0.2,
 NumPy 2.4.4, Plotly 6.7.0, scikit-learn 1.9.1, SciPy 1.17.1, pytest 9.2.0.
-
-`requirements.txt` declares lower floors. Streamlit is pinned to `>=1.50`
-because the UI uses `st.dataframe(width="stretch")` (1.49+) and
-`st.form_submit_button(width=...)` (1.50+); scikit-learn is capped `<2.0`.
 
 ---
