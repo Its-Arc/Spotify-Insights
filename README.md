@@ -139,18 +139,6 @@ Spotify Insights/
 3. `spotify_tracks.csv` in the project root (documented name).
 4. `spotify dataset.csv` in the project root (the common attachment name).
 
-### Duplicate-ID policy
-
-The Kaggle file repeats some `track_id` values (sometimes with different genre
-labels). Two deliberate policies:
-
-- **Clustering and recommendation** collapse to one row per `track_id`: keep the
-  highest-popularity row, breaking ties with the original file order (stable
-  sort). This yields the 89,740-track catalogue.
-- **Classification** excludes every `track_id` whose rows disagree on
-  `track_genre` (ambiguous label, potential leakage), then keeps one row per
-  remaining ID. Classes with fewer than 10 tracks would also be excluded and
-  reported; none are in this dataset.
 
 ---
 
