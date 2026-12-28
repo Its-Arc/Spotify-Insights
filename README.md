@@ -129,16 +129,8 @@ Spotify Insights/
 - Kaggle lists the database under the **Open Database License (ODbL) 1.0**,
   with the contents © the original authors.
 - The CSV is **not redistributed in this repository** and is listed in
-  `.gitignore`; download it yourself and follow the source's terms.
-- The app never downloads, renames or modifies the file — it reads a local copy.
-
-### Where the loader looks (first match wins)
-
-1. An explicit path passed to the loader API.
-2. The `SPOTIFY_TRACKS_CSV` environment variable.
-3. `spotify_tracks.csv` in the project root (documented name).
-4. `spotify dataset.csv` in the project root (the common attachment name).
-
+  `.gitignore`;
+- The app reads a local copy.
 
 ---
 
